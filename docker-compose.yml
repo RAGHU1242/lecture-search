@@ -1,0 +1,22 @@
+# Run the API + a local MongoDB with one command:
+#   docker compose up --build
+# Then start the frontend with `npm run dev` in client/ (it proxies /api to port 8000).
+# Put GEMINI_API_KEY in a .env file next to this one (never commit it).
+services:
+  mongo:
+    image: mongo:8
+    ports: ["27017:27017"]
+    volumes: [mongo-data:/data/db]
+
+  api:
+    build: ./server
+    ports: ["8000:8000"]
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      CLIENT_URL: http://localhost:5173
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on: [mongo]
+
+volumes:
+  mongo-data:
