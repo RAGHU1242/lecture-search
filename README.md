@@ -4,6 +4,7 @@ Paste a YouTube lecture and ask questions about it. You get a short answer **gro
 the lecture**, with clickable timestamps that jump the video to the exact moment it was explained.
 
 **Live demo:** https://raghu-lecture-search.vercel.app
+*(Status: the hosted demo is in offline test mode until a Gemini API key is connected, so its answers are not AI-generated yet.)*
 
 **Stack:** Python · FastAPI · Google Gemini (LLM + embeddings) · MongoDB Atlas Vector Search · NumPy ·
 React · Tailwind · YouTube IFrame API · Docker · GitHub Actions · Vercel
@@ -39,6 +40,28 @@ segments ──2. 60 s windows, 15 s overlap──► chunks         │ b. vect
 | 4. Vector search (Atlas `$vectorSearch`, NumPy fallback) | `server/app/retrieval.py` |
 | 5. Grounded prompt, citations, refusal guardrails | `server/app/rag.py` |
 | API routes | `server/app/main.py` |
+
+## Project structure
+```
+client/                          React frontend (Vite)
+  src/pages/Home.jsx             add a lecture, list lectures
+  src/pages/LecturePage.jsx      player, transcript, questions and answers
+  src/components/YouTubePlayer.jsx   video player that can jump to a time
+  src/api.js                     API calls
+server/                          FastAPI backend
+  app/main.py                    API routes
+  app/config.py                  settings from environment variables
+  app/db.py                      MongoDB connection
+  app/transcript.py, chunking.py, providers.py, retrieval.py, rag.py   the RAG pipeline (see table above)
+  api/index.py                   entry point on Vercel
+  tests/test_pipeline.py         pytest tests
+  Dockerfile                     container image for the API
+docker-compose.yml               API + MongoDB for local use
+.github/workflows/ci.yml         tests and builds on every push
+```
+
+## Testing
+11 automated tests (pytest) cover the pipeline using the offline provider, so they need no API key or database.
 
 ## API
 | Method | Endpoint | What it does |
