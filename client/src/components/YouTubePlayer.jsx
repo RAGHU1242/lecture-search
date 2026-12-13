@@ -15,6 +15,29 @@ function loadYouTubeApi() {
   return apiReady;
 }
 
+// The video's length in seconds, read from a hidden player. null if YouTube doesn't answer.
+export async function getVideoDuration(url) {
+  const id = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/)?.[1];
+  if (!id) return null;
+  const box = document.createElement('div');
+  box.style.cssText = 'position:absolute;left:-9999px';
+  box.appendChild(document.createElement('div'));
+  document.body.appendChild(box);
+  let player;
+  const seconds = await Promise.race([
+    loadYouTubeApi().then((YT) => new Promise((resolve) => {
+      player = new YT.Player(box.firstChild, {
+        videoId: id,
+        events: { onReady: (e) => resolve(e.target.getDuration() || null), onError: () => resolve(null) },
+      });
+    })),
+    new Promise((resolve) => setTimeout(resolve, 8000, null)),
+  ]);
+  player?.destroy?.();
+  box.remove();
+  return seconds;
+}
+
 /**
  * Embedded YouTube player. The parent gets a ref with seekTo(seconds),
  * and onTime(seconds) is called about twice a second while it plays.

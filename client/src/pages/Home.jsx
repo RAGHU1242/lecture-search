@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api, { errorMessage, formatTime } from '../api';
+import { getVideoDuration } from '../components/YouTubePlayer';
 
 const STEPS = ['Fetching the transcript', 'Splitting it into timed chunks', 'Creating embeddings', 'Saving to the vector store'];
 
@@ -32,7 +33,8 @@ export default function Home() {
     setError('');
     setBusy(true);
     try {
-      const res = await api.post('/lectures', { url: link });
+      const duration = await getVideoDuration(link); // the AI transcription needs it
+      const res = await api.post('/lectures', { url: link, duration });
       navigate(`/lecture/${res.data.lecture.id}`);
     } catch (err) {
       setError(errorMessage(err));
@@ -62,7 +64,7 @@ export default function Home() {
             {STEPS.map((s, i) => (
               <p key={s} className={i <= step ? '' : 'text-sky-300'}>{i < step ? '✓' : i === step ? '…' : '○'} {s}</p>
             ))}
-            <p className="mt-1 text-xs text-sky-700">A 45-minute lecture usually takes 10-30 seconds.</p>
+            <p className="mt-1 text-xs text-sky-700">A 45-minute lecture usually takes 30 seconds to 2 minutes.</p>
           </div>
         )}
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}

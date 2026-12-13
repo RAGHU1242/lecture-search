@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
-  timeout: 120_000, // indexing a long lecture can take a while
+  timeout: 300_000, // indexing a long lecture can take a while
 });
 
 // FastAPI sends errors as { detail: "..." } (or a list for validation errors).

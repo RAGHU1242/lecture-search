@@ -1,4 +1,5 @@
 """Unit tests for the RAG pipeline. No database, no API key, no internet."""
+import pytest
 from app.chunking import build_chunks, clean
 from app.providers import FakeProvider
 from app.rag import NOT_COVERED, answer_question, build_prompt, cited_numbers
@@ -111,3 +112,29 @@ def test_good_answer_keeps_sources_and_citations():
     assert result["covered"] is True
     assert result["cited"] == [1]
     assert result["sources"][0]["start"] == 60
+
+
+def test_clip_ranges_cover_the_whole_video():
+    from app.providers import clip_ranges
+
+    assert clip_ranges(45) == [(0, 45)]
+    ranges = clip_ranges(2739)
+    assert len(ranges) == 12 and ranges[0][0] == 0 and ranges[-1][1] == 2739
+    assert all(a[1] == b[0] for a, b in zip(ranges, ranges[1:]))  # no gaps, no overlaps
+
+
+def test_ai_transcript_gets_times_from_its_clip():
+    from app.providers import spread_over_clip
+
+    got = spread_over_clip("Good morning everyone here. Today we start.\nAn algorithm is.", 240, 340)
+    assert [(s["start"], s["text"]) for s in got] == [
+        (240, "Good morning everyone here."), (280, "Today we start."), (310, "An algorithm is."),
+    ]
+
+
+def test_ai_transcript_silent_clip_and_mixed_up_reply():
+    from app.providers import spread_over_clip
+
+    assert spread_over_clip("NO_SPEECH", 0, 60) == []
+    with pytest.raises(RuntimeError):  # 600 words in 60 seconds
+        spread_over_clip("word " * 600, 0, 60)

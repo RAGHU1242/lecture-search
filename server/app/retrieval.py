@@ -7,8 +7,12 @@ Two ways, same result:
     A lecture has a few hundred chunks, so this is exact and takes milliseconds.
 We try Atlas first and fall back to NumPy (e.g. locally, or before the index exists).
 """
+import logging
+
 import numpy as np
 from pymongo.errors import OperationFailure
+
+log = logging.getLogger("lecture-search")
 
 VECTOR_INDEX = "chunk_vectors"
 
@@ -75,4 +79,4 @@ def ensure_vector_index(collection, dims: int) -> None:
             )
         )
     except Exception as err:
-        print(f"vector index not created ({type(err).__name__}); using NumPy search")
+        log.warning(f"vector index not created ({type(err).__name__}); using NumPy search")

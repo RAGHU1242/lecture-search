@@ -4,7 +4,6 @@ Paste a YouTube lecture and ask questions about it. You get a short answer **gro
 the lecture**, with clickable timestamps that jump the video to the exact moment it was explained.
 
 **Live demo:** https://raghu-lecture-search.vercel.app
-*(Status: the hosted demo is in offline test mode until a Gemini API key is connected, so its answers are not AI-generated yet.)*
 
 **Stack:** Python · FastAPI · Google Gemini (LLM + embeddings) · MongoDB Atlas Vector Search · NumPy ·
 React · Tailwind · YouTube IFrame API · Docker · GitHub Actions · Vercel
@@ -41,6 +40,13 @@ segments ──2. 60 s windows, 15 s overlap──► chunks         │ b. vect
 | 5. Grounded prompt, citations, refusal guardrails | `server/app/rag.py` |
 | API routes | `server/app/main.py` |
 
+### When YouTube captions aren't available
+YouTube blocks caption requests from cloud servers, so the hosted app usually asks Gemini to transcribe the video.
+Gemini writes the words well but guesses the times, and the error grows through the video. So the video is cut into
+4-minute clips, one request each, all at the same time. Each clip's start time is known, and sentences are placed inside
+it by word count. Checked against the real captions of a 19-minute video, the times were typically 3 seconds off
+(17 at worst). An empty reply is retried.
+
 ## Project structure
 ```
 client/                          React frontend (Vite)
@@ -61,7 +67,7 @@ docker-compose.yml               API + MongoDB for local use
 ```
 
 ## Testing
-11 automated tests (pytest) cover the pipeline using the offline provider, so they need no API key or database.
+14 automated tests (pytest) cover the pipeline using the offline provider, so they need no API key or database.
 
 ## API
 | Method | Endpoint | What it does |

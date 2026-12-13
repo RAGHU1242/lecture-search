@@ -40,14 +40,17 @@ def fetch_captions(video_id: str) -> list[dict]:
     return [{"start": float(s.start), "duration": float(s.duration), "text": s.text} for s in fetched]
 
 
-def get_transcript(video_id: str, provider) -> tuple[list[dict], str]:
+def get_transcript(video_id: str, provider, duration: float | None = None) -> tuple[list[dict], str]:
     """Try captions first; if that fails, let the AI model transcribe the video."""
     try:
         segments = fetch_captions(video_id)
         if segments:
             return segments, "youtube-captions"
+        reason = "empty"
     except Exception as err:  # no captions, blocked IP, etc.
-        print(f"captions unavailable for {video_id}: {type(err).__name__}")
+        reason = type(err).__name__
 
-    segments = provider.transcribe_youtube(f"https://www.youtube.com/watch?v={video_id}")
-    return segments, "ai-transcription"
+    try:
+        return provider.transcribe_youtube(f"https://www.youtube.com/watch?v={video_id}", duration), "ai-transcription"
+    except Exception as err:
+        raise RuntimeError(f"captions: {reason}; AI transcription: {type(err).__name__}: {err}") from err

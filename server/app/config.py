@@ -20,7 +20,7 @@ DB_NAME = "lecture-search"
 # embeddings: only for tests and trying the app without an API key.
 LLM_PROVIDER = env("LLM_PROVIDER", "gemini")
 GEMINI_API_KEY = env("GEMINI_API_KEY")
-GEMINI_MODEL = env("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = env("GEMINI_MODEL", "gemini-3.5-flash-lite")
 EMBED_MODEL = env("EMBED_MODEL", "gemini-embedding-001")
 EMBED_DIM = 768
 
